@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>射箭锦标赛</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- 主菜单 -->
+        <div id="mainMenu" class="menu">
+            <h1 class="title">射箭锦标赛</h1>
+            <div class="menuButtons">
+                <button id="btnCampaign" class="menuBtn">单人闯关</button>
+                <button id="btnTimed" class="menuBtn">计时挑战</button>
+                <button id="btnHelp" class="menuBtn">游戏说明</button>
+            </div>
+        </div>
+        
+        <!-- 关卡选择 -->
+        <div id="levelSelect" class="menu hidden">
+            <h2 class="title">选择关卡</h2>
+            <div id="levelButtons" class="levelGrid"></div>
+            <button id="btnBackFromLevels" class="menuBtn backBtn">返回</button>
+        </div>
+        
+        <!-- 游戏说明 -->
+        <div id="helpScreen" class="menu hidden">
+            <h2 class="title">游戏说明</h2>
+            <div class="helpContent">
+                <p><strong>操作方式：</strong></p>
+                <ul>
+                    <li>鼠标移动：控制瞄准方向</li>
+                    <li>按住左键并拖动：拉弓蓄力</li>
+                    <li>释放左键：发射箭矢</li>
+                </ul>
+                <p><strong>计分规则：</strong></p>
+                <ul>
+                    <li>黄心(10环)：10分</li>
+                    <li>红色：9-8分</li>
+                    <li>蓝色：7-6分</li>
+                    <li>黑色：5-4分</li>
+                    <li>白色：3-2分</li>
+                    <li>脱靶：0分</li>
+                </ul>
+                <p><strong>风向系统：</strong></p>
+                <ul>
+                    <li>注意屏幕上方的风向指示</li>
+                    <li>风会影响箭矢的飞行轨迹</li>
+                    <li>风速越大，影响越明显</li>
+                </ul>
+            </div>
+            <button id="btnBackFromHelp" class="menuBtn backBtn">返回</button>
+        </div>
+        
+        <!-- 游戏UI -->
+        <div id="gameUI" class="hidden">
+            <div class="topBar">
+                <div class="windIndicator">
+                    <span class="windLabel">风向:</span>
+                    <span id="windArrow" class="windArrow">→</span>
+                    <span id="windSpeed" class="windSpeed">0m/s</span>
+                </div>
+                <div class="scoreDisplay">
+                    <span class="scoreLabel">得分:</span>
+                    <span id="currentScore" class="scoreValue">0</span>
+                </div>
+                <div id="timerDisplay" class="timerDisplay hidden">
+                    <span class="timerLabel">时间:</span>
+                    <span id="timeLeft" class="timerValue">60</span>
+                </div>
+                <div class="arrowCount">
+                    <span class="arrowLabel">箭矢:</span>
+                    <span id="arrowsLeft" class="arrowValue">5</span>
+                </div>
+            </div>
+            <div class="powerBar">
+                <div class="powerLabel">力度</div>
+                <div class="powerContainer">
+                    <div id="powerFill" class="powerFill"></div>
+                </div>
+            </div>
+            <button id="btnPause" class="pauseBtn">暂停</button>
+        </div>
+        
+        <!-- 暂停菜单 -->
+        <div id="pauseMenu" class="menu hidden">
+            <h2 class="title">游戏暂停</h2>
+            <div class="menuButtons">
+                <button id="btnResume" class="menuBtn">继续游戏</button>
+                <button id="btnRestart" class="menuBtn">重新开始</button>
+                <button id="btnQuit" class="menuBtn">退出游戏</button>
+            </div>
+        </div>
+        
+        <!-- 关卡完成 -->
+        <div id="levelComplete" class="menu hidden">
+            <h2 class="title">关卡完成!</h2>
+            <div class="resultDisplay">
+                <p class="finalScore">最终得分: <span id="finalScoreValue">0</span></p>
+                <div id="starRating" class="starRating">★★★</div>
+                <div class="scoreBreakdown" id="scoreBreakdown"></div>
+            </div>
+            <div class="menuButtons">
+                <button id="btnNextLevel" class="menuBtn">下一关</button>
+                <button id="btnRetryLevel" class="menuBtn">重试</button>
+                <button id="btnBackToMenu" class="menuBtn">返回菜单</button>
+            </div>
+        </div>
+        
+        <!-- 计时挑战结束 -->
+        <div id="timedComplete" class="menu hidden">
+            <h2 class="title">时间到!</h2>
+            <div class="resultDisplay">
+                <p class="finalScore">最终得分: <span id="timedScoreValue">0</span></p>
+                <p class="shotsMade">射出箭矢: <span id="shotsMadeValue">0</span></p>
+                <p class="avgScore">平均每箭: <span id="avgScoreValue">0</span></p>
+            </div>
+            <div class="menuButtons">
+                <button id="btnRetryTimed" class="menuBtn">再来一次</button>
+                <button id="btnTimedToMenu" class="menuBtn">返回菜单</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="game.js"></script>
+</body>
+</html>
