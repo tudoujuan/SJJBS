@@ -26,10 +26,12 @@ class ArcheryGame {
         this.isDragging = false;
         this.dragStart = { x: 0, y: 0 };
         this.power = 0;
-        this.maxPower = 25;
+        this.maxPower = 40;
+        this.minShootPower = 5;
         
-        this.gravity = 0.3;
-        this.arrowSpeed = 0.15;
+        this.gravity = 0.18;
+        this.arrowSpeed = 0.28;
+        this.powerMultiplier = 0.22;
         
         this.levels = this.createLevels();
         this.init();
@@ -129,7 +131,7 @@ class ArcheryGame {
         const bowY = this.centerY;
         
         const dist = Math.sqrt((pos.x - bowX) ** 2 + (pos.y - bowY) ** 2);
-        if (dist < 150) {
+        if (dist < 250) {
             this.isDragging = true;
             this.dragStart = { ...pos };
             this.power = 0;
@@ -141,7 +143,7 @@ class ArcheryGame {
         
         this.isDragging = false;
         
-        if (this.power > 2) {
+        if (this.power > this.minShootPower) {
             this.shootArrow();
         }
         
@@ -289,23 +291,29 @@ class ArcheryGame {
         const popup = document.createElement('div');
         popup.className = 'scorePopup';
         popup.textContent = score === 0 ? '脱靶!' : `+${score}`;
-        popup.style.cssText = `
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 3em;
-            font-weight: bold;
-            color: ${score >= 9 ? '#FFD700' : score >= 5 ? '#90EE90' : score > 0 ? '#fff' : '#FF6B6B'};
-            text-shadow: 0 0 20px rgba(0,0,0,0.5);
-            pointer-events: none;
-            z-index: 200;
-            animation: popupAnim 1s ease-out forwards;
-        `;
+        
+        let color;
+        let glow;
+        if (score >= 9) {
+            color = '#FFD700';
+            glow = '0 0 30px rgba(255, 215, 0, 0.8)';
+        } else if (score >= 5) {
+            color = '#90EE90';
+            glow = '0 0 25px rgba(144, 238, 144, 0.6)';
+        } else if (score > 0) {
+            color = '#FFFFFF';
+            glow = '0 0 20px rgba(255, 255, 255, 0.5)';
+        } else {
+            color = '#FF6B6B';
+            glow = '0 0 25px rgba(255, 107, 107, 0.6)';
+        }
+        
+        popup.style.color = color;
+        popup.style.textShadow = glow;
         
         document.getElementById('gameContainer').appendChild(popup);
         
-        setTimeout(() => popup.remove(), 1000);
+        setTimeout(() => popup.remove(), 1200);
     }
     
     updatePowerBar() {
@@ -618,7 +626,7 @@ class ArcheryGame {
             const dy = this.dragStart.y - this.mouse.y;
             const distance = Math.sqrt(dx * dx + dy * dy);
             
-            this.power = Math.min(distance * 0.15, this.maxPower);
+            this.power = Math.min(distance * this.powerMultiplier, this.maxPower);
             this.updatePowerBar();
         }
         
@@ -1025,7 +1033,7 @@ class ArcheryGame {
     }
     
     drawPredictedTrajectory() {
-        if (!this.bow || !this.isDragging || this.power < 2) return;
+        if (!this.bow || !this.isDragging || this.power < this.minShootPower) return;
         
         const ctx = this.ctx;
         const x = this.bow.x;
@@ -1047,23 +1055,42 @@ class ArcheryGame {
         let vy = dirY * speed;
         
         ctx.save();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
         
-        for (let i = 0; i < 30; i++) {
+        const points = [];
+        
+        for (let i = 0; i < 80; i++) {
             px += vx;
             py += vy;
             vy += this.gravity;
             vx += this.wind.speed * Math.cos(this.wind.angle) * 0.02;
             
-            if (i % 3 === 0) {
-                const alpha = 1 - i / 30;
-                ctx.globalAlpha = alpha * 0.6;
-                ctx.beginPath();
-                ctx.arc(px, py, 3, 0, Math.PI * 2);
-                ctx.fill();
+            if (i % 2 === 0) {
+                points.push({ x: px, y: py, index: i });
             }
             
-            if (py > this.canvas.height + 50) break;
+            if (py > this.canvas.height + 100 || px > this.canvas.width + 200) break;
+            if (px < -100) break;
+        }
+        
+        for (let i = 0; i < points.length; i++) {
+            const point = points[i];
+            const alpha = 1 - i / points.length;
+            const size = 2 + (1 - alpha) * 3;
+            
+            ctx.globalAlpha = alpha * 0.7;
+            
+            const powerRatio = this.power / this.maxPower;
+            if (powerRatio > 0.7) {
+                ctx.fillStyle = `rgba(255, ${Math.floor(100 * (1 - powerRatio))}, 0, 0.8)`;
+            } else if (powerRatio > 0.4) {
+                ctx.fillStyle = `rgba(255, 200, 0, 0.8)`;
+            } else {
+                ctx.fillStyle = `rgba(100, 255, 100, 0.8)`;
+            }
+            
+            ctx.beginPath();
+            ctx.arc(point.x, point.y, size, 0, Math.PI * 2);
+            ctx.fill();
         }
         
         ctx.restore();
