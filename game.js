@@ -29,9 +29,11 @@ class ArcheryGame {
         this.maxPower = 40;
         this.minShootPower = 5;
         
-        this.gravity = 0.18;
-        this.arrowSpeed = 0.28;
+        this.gravity = 0.15;
+        this.arrowSpeed = 0.35;
         this.powerMultiplier = 0.22;
+        
+        this.bowPositionX = 220;
         
         this.levels = this.createLevels();
         this.init();
@@ -127,11 +129,11 @@ class ArcheryGame {
         if (this.activeArrow) return;
         
         const pos = this.getCanvasPos(e);
-        const bowX = 120;
+        const bowX = this.bowPositionX;
         const bowY = this.centerY;
         
         const dist = Math.sqrt((pos.x - bowX) ** 2 + (pos.y - bowY) ** 2);
-        if (dist < 250) {
+        if (dist < 300) {
             this.isDragging = true;
             this.dragStart = { ...pos };
             this.power = 0;
@@ -152,7 +154,7 @@ class ArcheryGame {
     }
     
     shootArrow() {
-        const bowX = 120;
+        const bowX = this.bowPositionX;
         const bowY = this.centerY;
         
         const dx = bowX - this.mouse.x;
@@ -427,7 +429,7 @@ class ArcheryGame {
         };
         
         this.bow = {
-            x: 120,
+            x: this.bowPositionX,
             y: this.centerY
         };
         
@@ -462,7 +464,7 @@ class ArcheryGame {
         };
         
         this.bow = {
-            x: 120,
+            x: this.bowPositionX,
             y: this.centerY
         };
         
